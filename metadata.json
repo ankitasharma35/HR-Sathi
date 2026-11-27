@@ -1,0 +1,6 @@
+{
+  "name": "EasyHR – Employee Attendance & Salary Manager",
+  "description": "A simple, spreadsheet-friendly employee attendance, payroll estimation, and reporting manager for small businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
