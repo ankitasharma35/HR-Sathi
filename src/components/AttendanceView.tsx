@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Save, XCircle } from 'lucide-react';
 import type { AttendanceRecord, AttendanceStatus, Employee } from '../types/hr.ts';
 import { formatReadableDate, getTodayDate, shiftDate } from '../utils/format.ts';
+import { AttendanceStatusBadge } from './AttendanceStatusBadge.tsx';
 import { EmployeeAvatar } from './EmployeeAvatar.tsx';
 
 interface AttendanceRowDraft {
@@ -269,14 +270,84 @@ export function AttendanceView({
             No employees found. Add employees first to mark attendance.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="sheet-table text-sm">
+          <>
+            {/* Mobile Touch-First Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {drafts.map((row) => (
+                <div key={row.employee_id} className="p-4 space-y-3 bg-white">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <EmployeeAvatar name={row.name} />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-slate-900 truncate">{row.name}</div>
+                        <div className="text-xs text-slate-500 truncate">
+                          <span className="font-mono">{row.employee_code}</span> · {row.department}
+                        </div>
+                      </div>
+                    </div>
+                    <AttendanceStatusBadge status={row.wasUnmarked ? 'Unmarked' : row.status} />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRowStatus(row.employee_id, 'Present')}
+                      className={`min-h-[44px] rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        row.status === 'Present'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      Present
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRowStatus(row.employee_id, 'Absent')}
+                      className={`min-h-[44px] rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        row.status === 'Absent'
+                          ? 'bg-rose-600 text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      <XCircle className="w-4 h-4" />
+                      Absent
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRowStatus(row.employee_id, 'Leave')}
+                      className={`min-h-[44px] rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        row.status === 'Leave'
+                          ? 'bg-amber-500 text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      <Clock className="w-4 h-4" />
+                      Leave
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={row.note}
+                    onChange={(e) => setRowNote(row.employee_id, e.target.value)}
+                    placeholder="Add note (optional)..."
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50/50"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Excel-Style Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="sheet-table text-sm">
               <thead>
                 <tr className="bg-blue-50/70 text-left text-xs font-semibold text-slate-700">
                   <th className="py-3 px-4 border-r border-slate-200/80">Employee ID</th>
                   <th className="py-3 px-4 border-r border-slate-200/80">Employee Name</th>
                   <th className="py-3 px-4 border-r border-slate-200/80">Department</th>
-                  <th className="py-3 px-4 border-r border-slate-200/80">Attendance Status</th>
+                  <th className="py-3 px-4 border-r border-slate-200/80">Current Status</th>
+                  <th className="py-3 px-4 border-r border-slate-200/80">Mark Attendance</th>
                   <th className="py-3 px-4">Optional Note</th>
                 </tr>
               </thead>
@@ -297,6 +368,9 @@ export function AttendanceView({
                     </td>
                     <td className="py-3 px-4 text-slate-600 border-r border-slate-100 whitespace-nowrap">
                       {row.department}
+                    </td>
+                    <td className="py-2.5 px-4 border-r border-slate-100 whitespace-nowrap">
+                      <AttendanceStatusBadge status={row.wasUnmarked ? 'Unmarked' : row.status} />
                     </td>
                     <td className="py-2.5 px-4 border-r border-slate-100 whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
@@ -351,7 +425,8 @@ export function AttendanceView({
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
@@ -439,24 +514,7 @@ export function AttendanceView({
                       {rec.department}
                     </td>
                     <td className="py-2.5 px-4 border-r border-slate-100 whitespace-nowrap">
-                      {rec.status === 'Present' && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Present
-                        </span>
-                      )}
-                      {rec.status === 'Absent' && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-rose-600">
-                          <XCircle className="w-4 h-4" />
-                          Absent
-                        </span>
-                      )}
-                      {rec.status === 'Leave' && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600">
-                          <Clock className="w-4 h-4" />
-                          Leave
-                        </span>
-                      )}
+                      <AttendanceStatusBadge status={rec.status} />
                     </td>
                     <td className="py-2.5 px-4 text-slate-500 border-r border-slate-100">
                       {rec.note || '—'}

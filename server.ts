@@ -153,6 +153,18 @@ async function startServer() {
     res.json(calculateMonthlySalaries(month));
   });
 
+  // Explicitly serve public/ (manifest.webmanifest, sw.js, Android PWA icons) before SPA middleware
+  const publicDir = path.resolve(process.cwd(), 'public');
+  app.use(
+    express.static(publicDir, {
+      setHeaders(res, filePath) {
+        if (filePath.endsWith('.webmanifest')) {
+          res.setHeader('Content-Type', 'application/manifest+json');
+        }
+      },
+    })
+  );
+
   // Serve Vite in dev or dist/ in production
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {

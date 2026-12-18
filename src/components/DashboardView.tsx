@@ -1,15 +1,13 @@
 import {
-  CheckCircle2,
   Clock,
-  HelpCircle,
   UserCheck,
   UserMinus,
   Users,
   Wallet,
-  XCircle,
 } from 'lucide-react';
 import type { DashboardData } from '../types/hr.ts';
 import { formatMoney, formatMonthLabel, formatReadableDate } from '../utils/format.ts';
+import { AttendanceStatusBadge } from './AttendanceStatusBadge.tsx';
 import { EmployeeAvatar } from './EmployeeAvatar.tsx';
 import { DepartmentPayrollChart, MonthlyAttendanceChart } from './SimpleCharts.tsx';
 
@@ -282,31 +280,8 @@ export function DashboardView({
                     <td className="py-3 px-4 text-slate-600 border-r border-slate-100 whitespace-nowrap">
                       {row.department}
                     </td>
-                    <td className="py-3 px-4 border-r border-slate-100 whitespace-nowrap">
-                      {row.status === 'Present' && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          Present
-                        </span>
-                      )}
-                      {row.status === 'Absent' && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-rose-600">
-                          <XCircle className="w-4 h-4 shrink-0" />
-                          Absent
-                        </span>
-                      )}
-                      {row.status === 'Leave' && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600">
-                          <Clock className="w-4 h-4 shrink-0" />
-                          Leave
-                        </span>
-                      )}
-                      {row.status === 'Unmarked' && (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-400">
-                          <HelpCircle className="w-4 h-4 shrink-0" />
-                          Not Marked
-                        </span>
-                      )}
+                    <td className="py-2.5 px-4 border-r border-slate-100 whitespace-nowrap">
+                      <AttendanceStatusBadge status={row.status} />
                     </td>
                     <td className="py-3 px-4 text-slate-500 border-r border-slate-100">
                       {row.note || '—'}

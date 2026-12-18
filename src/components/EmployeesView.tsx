@@ -248,8 +248,48 @@ export function EmployeesView({ employees, currencySymbol, onRefresh }: Employee
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="sheet-table text-sm">
+          <>
+            {/* Mobile Touch Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {filteredEmployees.map((emp) => (
+                <div key={emp.id} className="p-4 flex items-center justify-between gap-3 bg-white">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <EmployeeAvatar name={emp.name} />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">{emp.name}</div>
+                      <div className="text-xs text-slate-500 truncate">
+                        <span className="font-mono">{emp.employee_code}</span> · {emp.department}
+                      </div>
+                      <div className="text-sm font-mono font-bold text-blue-700 mt-0.5 tabular-nums">
+                        {formatMoney(emp.monthly_salary, currencySymbol)} / mo
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(emp)}
+                      aria-label={`Edit ${emp.name}`}
+                      className="min-h-[44px] min-w-[44px] rounded-xl bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingEmployee(emp)}
+                      aria-label={`Delete ${emp.name}`}
+                      className="min-h-[44px] min-w-[44px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="sheet-table text-sm">
               <thead>
                 <tr className="bg-blue-50/70 text-left text-xs font-semibold text-slate-700">
                   <th className="py-3 px-4 border-r border-slate-200/80 w-12 text-center">#</th>
@@ -319,7 +359,8 @@ export function EmployeesView({ employees, currencySymbol, onRefresh }: Employee
                 </tr>
               </tfoot>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
